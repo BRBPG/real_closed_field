@@ -2,3 +2,4 @@
 -- Import modules here that should be built as part of the library.
 import RealClosedField.RealClosedField
 import RealClosedField.RingTheory.Localization.Order
+import RealClosedField.AIAttempt
