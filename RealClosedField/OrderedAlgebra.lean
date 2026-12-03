@@ -5,8 +5,8 @@ Authors: Artie Khovanov
 -/
 import RealClosedField.Upstream
 import RealClosedField.PrimitiveElement.Quadratic
-import RealClosedField.Algebra.Order.Ring.Ordering.Adjoin
-import RealClosedField.Algebra.Order.Ring.Ordering.Order
+import RealClosedField.Algebra.Order.Ring.Ordering.Extend
+import RealClosedField.Geometry.Convex.Cone.Order
 import Mathlib.Algebra.Order.Algebra
 
 attribute [-simp] AdjoinRoot.algebraMap_eq
@@ -15,9 +15,7 @@ variable {F K : Type*} [Field F] [LinearOrder F] [IsStrictOrderedRing F] [Field 
 
 namespace Field
 
--- TODO : generalise to ordered extensions of rings :
---        correspondence between `Subalgebra (.nonneg R) S` (with `IsPointed`)
---        and `IsOrderedModule R S`
+-- TODO : generalise using correspondence between pointed (linear) cones and ordered modules
 
 variable (F K) in
 open Classical in
@@ -31,12 +29,8 @@ noncomputable def isOrderingOrderedAlgebraEquiv :
     ⟨l, ⟨hl, .of_algebraMap_mono <| by
       rw [monotone_iff_map_nonneg]
       intro a ha
-      -- TODO : fix proj-reduction with classes, simp, extends-projection
-      have l_def : l = LinearOrder.mkOfAddSubmonoid hO.isPreordering.isPointed hO.isSpanning := by
-        simp [l]
-      rw [l_def]
       rw [IsConcreteLE.le_iff] at hO₂
-      simpa using hO₂ (by simpa using ha)⟩⟩
+      simpa +instances [l] using hO₂ (by simpa using ha)⟩⟩
   invFun := fun ⟨l, hl⟩ ↦
     let O := (isOrderingLinearOrderEquiv K).symm ⟨l, hl.1⟩
     ⟨O, O.property, fun x hx ↦ by
@@ -45,12 +39,7 @@ noncomputable def isOrderingOrderedAlgebraEquiv :
       simpa using algebraMap_mono (β := K) h
     aesop⟩
   left_inv := fun ⟨_, _, _⟩ ↦ by ext; simp
-  right_inv := fun ⟨_, _, _⟩ ↦ by
-    -- TODO : fix proj-reduction with classes, simp, extends-projection
-    ext : 1
-    simp
-    ext
-    simp
+  right_inv := fun ⟨_, _, _⟩ ↦ by ext; simp +instances
 
 @[simp]
 theorem isOrderingOrderedAlgebraEquiv_apply_coe
@@ -209,7 +198,7 @@ theorem minus_one_notMem_span_nonneg_isSquare_mod_f {f : F[X]}
                                Polynomial.natDegree_add_eq_right_of_degree_lt hdeg] using ihh
           | inr hdeg => simpa [Polynomial.leadingCoeff_add_of_degree_lt' hdeg,
                                Polynomial.natDegree_add_eq_left_of_degree_lt hdeg] using ihg
-  induction h : f.natDegree using Nat.strong_induction_on generalizing f g with | h n ih =>
+  induction h : f.natDegree using Nat.strong_induction_on generalizing f g with | ind n ih =>
     rcases h with rfl
     rcases g_facts _ (Irreducible.natDegree_pos hf₂) _ hg with
       ⟨leadingCoeff_nonneg, natDegree_even, natDegree_lt⟩
